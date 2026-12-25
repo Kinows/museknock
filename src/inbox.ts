@@ -592,14 +592,16 @@ export class Inbox extends DurableObject<MuseBindings> {
       for (const vm of candidates) {
         try {
           if (await sideChatExists(vm, sessionId)) return { vmId: vm.vmId }
-        } catch {
+        } catch (e) {
+          console.warn('verifySideChat subscribe failed', vm.vmId, String(e))
           incomplete = true
         }
       }
       if (!incomplete) return { error: vmId === null
         ? 'Side chat not found on any leased Muse VM. Check the session ID.'
         : 'Side chat not found on the selected Muse VM. Check the session ID.' }
-    } catch {
+    } catch (e) {
+      console.warn('verifySideChat lease failed', String(e))
       if (this.ctx.storage.kv.get(`rejected:${this.pairing}`))
         return { error: 'Muse rejected the saved device credentials. Start pairing again to check recovery options.' }
     }
