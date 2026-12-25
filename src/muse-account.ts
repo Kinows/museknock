@@ -88,6 +88,7 @@ export async function getMuseVms(
     throw new Error('Invalid Muse VM lookup response')
   }
 
+   console.warn('fetch_vms debug', JSON.stringify(result.data.vm_list.map(e => { const o = (e && typeof e === 'object') ? e : {}; return { keys: Object.keys(o), vm_id: o.vm_id, vm_name: o.vm_name, has_ws: Boolean(o.vm_ws_url), has_url: Boolean(o.vm_url), has_token: Boolean(o.vm_auth_token), def: o.default } })))
   const available = result.data.vm_list.flatMap((entry) => {
     const item = lease.safeParse(entry)
     if (!item.success || !(item.data.vm_ws_url || item.data.vm_url)) return []
